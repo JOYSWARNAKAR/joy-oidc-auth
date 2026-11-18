@@ -29,8 +29,27 @@ app.get("/.well-known/openid-configuration", (req, res) => {
     authorization_endpoint: `${ISSUER}/o/authenticate`,
     userinfo_endpoint: `${ISSUER}/o/userinfo`,
     jwks_uri: `${ISSUER}/.well-known/jwks.json`,
+    token_endpoint: `${ISSUER}/o/tokeninfo`,
   });
 });
+
+/* 
+app.post('/o/tokeninfo', (req, res) => {
+  const {code, client_secret} = req.body
+  
+  // client secret se application fetch karo
+  // code ko validate karo
+  // code jiss user ka hai uska token banao
+  added security ke liye uska access token aur refresh token banao
+  // return { token  }
+  // then auto call (khud se kar lega) to userinfo_endpoint
+  // then token dega userinfo mil jayega
+  // db me user ko store kar dega
+
+  // 😎✅  you make your own OAuth Server
+  
+  }
+*/
 
 app.get("/.well-known/jwks.json", async (_, res) => {
   const key = await jose.JWK.asKey(PUBLIC_KEY, "pem");
