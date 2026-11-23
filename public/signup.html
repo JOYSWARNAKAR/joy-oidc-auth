@@ -235,8 +235,8 @@
           <path d="M20 21a8 8 0 1 0-16 0"/>
         </svg>
       </div>
-      <h1>Create an account</h1>
-      <p class="subtitle">Enter your details to get started</p>
+      <h1 id="signupTitle">Create an account</h1>
+      <p class="subtitle" id="signupSubtitle">Enter your details to get started</p>
     </div>
 
     <form class="form" id="signupForm" novalidate>
@@ -328,6 +328,34 @@
       spinner.style.display = loading ? 'block' : 'none';
       btnText.textContent = loading ? 'Creating account…' : 'Create account';
     }
+
+    async function loadApplicationName() {
+      const clientId = params.get('client_id');
+      if (!clientId) return;
+
+      try {
+        const response = await fetch(
+          `/o/application-info?client_id=${encodeURIComponent(clientId)}`
+        );
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.message || 'Could not load application details.');
+        }
+
+        document.getElementById('signupTitle').textContent =
+          `Create account for ${data.name}`;
+        document.getElementById('signupSubtitle').textContent =
+          `Sign up to access ${data.name}`;
+        document.title = `Create account for ${data.name}`;
+      } catch (error) {
+        showError(
+          error instanceof Error ? error.message : 'Could not load application details.'
+        );
+      }
+    }
+
+    loadApplicationName();
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
